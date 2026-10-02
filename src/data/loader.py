@@ -36,3 +36,20 @@ class DataLoadError(Exception):
     """
 
 
+def validate_ticker(ticker: str) -> str:
+    """Validate and normalize a ticker symbol.
+
+    Accepts any syntactically plausible ticker (not just
+    ``SUPPORTED_TICKERS``) so the loader stays reusable, but the
+    dashboard's dropdown is restricted to ``SUPPORTED_TICKERS``.
+    """
+    if not ticker or not isinstance(ticker, str):
+        raise DataLoadError("Ticker must be a non-empty string.")
+    ticker = ticker.strip().upper()
+    if not _TICKER_RE.match(ticker):
+        raise DataLoadError(
+            f"'{ticker}' does not look like a valid ticker symbol."
+        )
+    return ticker
+
+
