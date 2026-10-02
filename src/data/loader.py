@@ -29,3 +29,10 @@ MIN_TRADING_DAYS = 90
 _TICKER_RE = re.compile(r"^[A-Z.\-]{1,10}$")
 
 
+class DataLoadError(Exception):
+    """Raised for any problem retrieving or validating market data.
+
+    The message is written to be shown as-is in the Streamlit UI.
+    """
+
+
