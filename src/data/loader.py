@@ -53,3 +53,26 @@ def validate_ticker(ticker: str) -> str:
     return ticker
 
 
+def validate_date_range(
+    start: dt.date, end: dt.date
+) -> tuple[dt.date, dt.date]:
+    """Validate a requested date range.
+
+    Raises DataLoadError if the range is empty, inverted, in the
+    future, or too short to support the strategies' rolling windows.
+    """
+    today = dt.date.today()
+    if start >= end:
+        raise DataLoadError("Start date must be before end date.")
+    if end > today:
+        raise DataLoadError("End date cannot be in the future.")
+    span_days = (end - start).days
+    if span_days < MIN_TRADING_DAYS:
+        raise DataLoadError(
+            f"Date range is too short ({span_days} days). "
+            f"Pick a range of at least ~{MIN_TRADING_DAYS} calendar days "
+            "so rolling indicators have enough history."
+        )
+    return start, end
+
+
