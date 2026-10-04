@@ -76,3 +76,13 @@ def validate_date_range(
     return start, end
 
 
+def _flatten_columns(df: pd.DataFrame) -> pd.DataFrame:
+    """yfinance can return a MultiIndex column header for a single
+    ticker depending on version/config; collapse it to plain names.
+    """
+    if isinstance(df.columns, pd.MultiIndex):
+        df = df.copy()
+        df.columns = df.columns.get_level_values(0)
+    return df
+
+
