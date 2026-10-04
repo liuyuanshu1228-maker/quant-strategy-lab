@@ -131,3 +131,28 @@ def load_market_data(
             f"{missing_cols}."
         )
 
+    df = raw[required].copy()
+
+    # Missing values: forward-fill small gaps (e.g. a stale print),
+    # then drop any row that is still incomplete (e.g. leading NaNs
+    # before the series starts). This is documented because silently
+    # interpolating price data would misrepresent what actually
+    # happened in the market.
+    df = df.ffill()
+    df = df.dropna(subset=required)
+
+    if df.empty:
+        raise DataLoadError(
+            f"Data for '{ticker}' was empty after cleaning missing values."
+        )
+
+    if len(df) < MIN_TRADING_DAYS // 2:
+        raise DataLoadError(
+            f"Only {len(df)} usable trading days for '{ticker}' in this "
+            "range — not enough history to backtest reliably."
+        )
+
+    df.index = pd.to_datetime(df.index)
+    df = df.sort_index()
+
+    return df
