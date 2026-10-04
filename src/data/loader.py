@@ -86,3 +86,38 @@ def _flatten_columns(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
+def load_market_data(
+    ticker: str,
+    start: dt.date,
+    end: dt.date,
+) -> pd.DataFrame:
+    """Download and clean historical OHLCV data for one ticker.
+
+    Returns a DataFrame indexed by date with columns
+    ``Open, High, Low, Close, Volume`` — the exact shape
+    ``backtesting.Backtest`` requires. Raises ``DataLoadError`` on any
+    problem (bad input, network/API failure, empty result, unusable
+    data) rather than returning a partially-broken frame.
+    """
+    ticker = validate_ticker(ticker)
+    start, end = validate_date_range(start, end)
+
+    try:
+        raw = yf.download(
+            ticker,
+            start=start,
+            end=end,
+            progress=False,
+            auto_adjust=True,
+        )
+    except Exception as exc:  # network/API errors from yfinance/curl
+        raise DataLoadError(
+            f"Failed to download data for '{ticker}': {exc}"
+        ) from exc
+
+    if raw is None or raw.empty:
+        raise DataLoadError(
+            f"No data returned for '{ticker}' between {start} and {end}. "
+            "Check the ticker symbol and date range."
+        )
+
