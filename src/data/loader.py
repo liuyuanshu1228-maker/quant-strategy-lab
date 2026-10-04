@@ -121,3 +121,13 @@ def load_market_data(
             "Check the ticker symbol and date range."
         )
 
+    raw = _flatten_columns(raw)
+
+    required = ["Open", "High", "Low", "Close", "Volume"]
+    missing_cols = [c for c in required if c not in raw.columns]
+    if missing_cols:
+        raise DataLoadError(
+            f"Downloaded data for '{ticker}' is missing columns: "
+            f"{missing_cols}."
+        )
+
