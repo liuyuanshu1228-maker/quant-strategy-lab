@@ -22,3 +22,31 @@ FLAT = 0
 LONG = 1
 
 
+class SignalStrategy(ABC):
+    """Base class all strategies implement.
+
+    Subclasses must implement ``generate_signal`` only. The returned
+    Series must be indexed exactly like the input ``data`` and contain
+    only 0 (flat) or 1 (long) — this project only trades long
+    positions, never short.
+    """
+
+    name: str = "SignalStrategy"
+
+    @abstractmethod
+    def generate_signal(self, data: pd.DataFrame) -> pd.Series:
+        """Compute a position signal for every row of ``data``.
+
+        Implementations must be causal: the value at row ``i`` may
+        only depend on ``data.iloc[: i + 1]`` (e.g. a rolling window
+        ending at ``i``), never on future rows. This is what keeps the
+        backtest itself free of look-ahead bias in signal computation;
+        the backtest engine additionally delays order fills to the
+        following bar's open, so a signal known at bar close is never
+        assumed tradable before the market had a chance to react.
+        """
+        raise NotImplementedError
+
+    def describe(self) -> str:
+        """Human-readable one-line summary for the UI/README."""
+        return self.name
