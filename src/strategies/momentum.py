@@ -22,3 +22,15 @@ class MomentumStrategy(SignalStrategy):
         self.lookback = lookback
         self.name = f"Momentum(lookback={lookback})"
 
+    def generate_signal(self, data: pd.DataFrame) -> pd.Series:
+        close = data["Close"]
+        # Trailing return over `lookback` bars — backward-looking by
+        # construction, so this never touches future data.
+        momentum = close.pct_change(self.lookback)
+
+        signal = pd.Series(FLAT, index=data.index, dtype=int)
+        signal[momentum > 0] = LONG
+        # Warm-up period (not enough history yet for a lookback
+        # return): stay flat rather than guessing.
+        signal[momentum.isna()] = FLAT
+        return signal
