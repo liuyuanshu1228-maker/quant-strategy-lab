@@ -70,3 +70,8 @@ class MeanReversionStrategy(SignalStrategy):
                 seen_valid_z = True
                 if position == FLAT and zi <= self.entry_z:
                     position = LONG
+                elif position == LONG and zi >= self.exit_z:
+                    position = FLAT
+            out[i] = position
+
+        return pd.Series(out, index=data.index, dtype=int)
