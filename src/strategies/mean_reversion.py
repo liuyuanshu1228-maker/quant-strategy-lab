@@ -57,3 +57,16 @@ class MeanReversionStrategy(SignalStrategy):
         # briefly exactly zero) carries no new information either way
         # — rather than force-closing a real position on a data
         # artifact, we simply hold whatever position we already had.
+        z_values = z.to_numpy()
+        out = np.full(len(z_values), FLAT, dtype=int)
+        position = FLAT
+        seen_valid_z = False
+        for i, zi in enumerate(z_values):
+            if np.isnan(zi):
+                if not seen_valid_z:
+                    position = FLAT
+                # else: no new information this bar — hold position.
+            else:
+                seen_valid_z = True
+                if position == FLAT and zi <= self.entry_z:
+                    position = LONG
