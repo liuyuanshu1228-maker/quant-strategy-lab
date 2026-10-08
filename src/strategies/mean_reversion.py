@@ -39,3 +39,21 @@ class MeanReversionStrategy(SignalStrategy):
             f"entry_z={entry_z}, exit_z={exit_z})"
         )
 
+    def generate_signal(self, data: pd.DataFrame) -> pd.Series:
+        close = data["Close"]
+        rolling_mean = close.rolling(self.lookback).mean()
+        rolling_std = close.rolling(self.lookback).std()
+        z = (close - rolling_mean) / rolling_std
+
+        # Entry/exit thresholds create hysteresis (a position, once
+        # opened, is held until the exit condition — not just
+        # re-evaluated as a stateless threshold each bar), so this is
+        # a small causal state machine rather than a vectorized
+        # comparison. Each step only reads z up to the current index.
+        #
+        # NaN handling: during warm-up (before the rolling window has
+        # `lookback` points) there is no signal yet, so we stay flat.
+        # A NaN that appears *after* warm-up (e.g. rolling_std is
+        # briefly exactly zero) carries no new information either way
+        # — rather than force-closing a real position on a data
+        # artifact, we simply hold whatever position we already had.
