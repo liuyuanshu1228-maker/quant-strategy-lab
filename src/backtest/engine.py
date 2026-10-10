@@ -58,3 +58,13 @@ def _make_signal_adapter(signal: pd.Series) -> type[Strategy]:
                 lambda: signal.to_numpy(), name="signal", plot=False
             )
 
+        def next(self):
+            current = self.signal_line[-1]
+            if current == LONG and not self.position:
+                self.buy()
+            elif current != LONG and self.position:
+                self.position.close()
+
+    return _SignalAdapter
+
+
