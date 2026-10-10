@@ -1,0 +1,32 @@
+"""Backtest execution, built on top of backtesting.py.
+
+Execution assumption (this is the part that matters for avoiding
+look-ahead bias): a strategy's signal for bar t is computed using only
+data available up to and including bar t's close (see
+``src/strategies/base.py``). backtesting.py's default order semantics
+(``trade_on_close=False``) fill an order placed while processing bar t
+at bar **t+1's open** — so the earliest a signal can affect the
+portfolio is the bar after it became known. This module relies on that
+default rather than overriding it, and relies on backtesting.py for
+all order/position/cash accounting rather than reimplementing a
+trading engine from scratch.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+import pandas as pd
+from backtesting import Backtest, Strategy
+
+from src.strategies.base import LONG, SignalStrategy
+
+
+@dataclass
+class BacktestConfig:
+    """User-configurable backtest parameters."""
+
+    initial_capital: float = 100_000.0
+    commission: float = 0.001  # fraction per trade, e.g. 0.001 = 0.1%
+
+
