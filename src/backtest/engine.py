@@ -30,3 +30,14 @@ class BacktestConfig:
     commission: float = 0.001  # fraction per trade, e.g. 0.001 = 0.1%
 
 
+@dataclass
+class BacktestResult:
+    """Everything the dashboard needs, pulled out of backtesting.py's
+    stats object into a small, stable shape.
+    """
+
+    equity_curve: pd.Series  # portfolio value indexed by date
+    trades: pd.DataFrame  # one row per closed trade
+    raw_stats: pd.Series  # backtesting.py's own summary (for reference)
+
+
