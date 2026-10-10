@@ -41,3 +41,20 @@ class BacktestResult:
     raw_stats: pd.Series  # backtesting.py's own summary (for reference)
 
 
+def _make_signal_adapter(signal: pd.Series) -> type[Strategy]:
+    """Build a backtesting.py ``Strategy`` that just follows a
+    precomputed signal.
+
+    The signal is computed once, vectorized, by the ``SignalStrategy``
+    (see strategies/); this adapter's only job is to translate
+    "signal == LONG" into buy/close calls one bar at a time, the way
+    backtesting.py expects. Wrapping it with ``self.I`` keeps it
+    aligned with backtesting.py's internal bar-by-bar indexing.
+    """
+
+    class _SignalAdapter(Strategy):
+        def init(self):
+            self.signal_line = self.I(
+                lambda: signal.to_numpy(), name="signal", plot=False
+            )
+
