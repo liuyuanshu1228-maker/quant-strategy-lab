@@ -114,3 +114,14 @@ def run_backtest(
     )
 
 
+def buy_and_hold_equity(
+    data: pd.DataFrame, initial_capital: float
+) -> pd.Series:
+    """Benchmark equity curve: buy at the first bar's close, hold.
+
+    Ignores commission (a single entry trade's cost is negligible and
+    the point of this curve is a clean baseline, not a tradable
+    strategy in its own right).
+    """
+    close = data["Close"]
+    return initial_capital * (close / close.iloc[0])
