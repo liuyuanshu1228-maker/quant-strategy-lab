@@ -68,3 +68,23 @@ def _make_signal_adapter(signal: pd.Series) -> type[Strategy]:
     return _SignalAdapter
 
 
+def run_backtest(
+    data: pd.DataFrame,
+    strategy: SignalStrategy,
+    config: BacktestConfig,
+) -> BacktestResult:
+    """Run one backtest and return a dashboard-ready result.
+
+    Raises ValueError if the strategy produces a signal that doesn't
+    line up with the input data (a strategy bug, not a data problem).
+    """
+    if len(data) < 2:
+        raise ValueError("Not enough data to backtest.")
+
+    signal = strategy.generate_signal(data)
+    if not signal.index.equals(data.index):
+        raise ValueError(
+            "Strategy signal index must exactly match the input data "
+            "index (same dates, same order)."
+        )
+
