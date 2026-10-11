@@ -104,3 +104,13 @@ def run_backtest(
     )
     stats = bt.run()
 
+    equity_curve = stats["_equity_curve"]["Equity"]
+    trades = stats["_trades"]
+
+    return BacktestResult(
+        equity_curve=equity_curve,
+        trades=trades,
+        raw_stats=stats,
+    )
+
+
