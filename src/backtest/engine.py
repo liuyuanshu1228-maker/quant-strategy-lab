@@ -88,3 +88,19 @@ def run_backtest(
             "index (same dates, same order)."
         )
 
+    adapter = _make_signal_adapter(signal)
+    bt = Backtest(
+        data,
+        adapter,
+        cash=config.initial_capital,
+        commission=config.commission,
+        exclusive_orders=True,
+        # Close any position still open at the last bar so it counts
+        # toward # of trades / win rate — otherwise a still-open
+        # position affects the equity curve but is invisible to the
+        # trade-level stats, which would make win rate and number of
+        # trades inconsistent with what the equity curve shows.
+        finalize_trades=True,
+    )
+    stats = bt.run()
+
