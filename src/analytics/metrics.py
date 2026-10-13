@@ -37,3 +37,27 @@ def total_return(equity: pd.Series) -> float:
     return float(equity.iloc[-1] / equity.iloc[0] - 1)
 
 
+def annualized_return(
+    equity: pd.Series, periods_per_year: int = TRADING_DAYS_PER_YEAR
+) -> float:
+    """CAGR implied by the equity curve's total return and length.
+
+    Uses geometric annualization: (1 + total_return)^(periods_per_year
+    / n_periods) - 1. If the strategy lost everything (or worse),
+    fractional-power annualization is undefined, so this reports -1.0
+    (-100%) instead of a complex/NaN result. With too few periods to
+    extrapolate responsibly (see MIN_PERIODS_FOR_ANNUALIZATION), the
+    unannualized total return is returned instead of a blown-up
+    number.
+    """
+    n_periods = len(equity) - 1
+    if n_periods <= 0:
+        return 0.0
+    if n_periods < MIN_PERIODS_FOR_ANNUALIZATION:
+        return total_return(equity)
+    growth = 1 + total_return(equity)
+    if growth <= 0:
+        return -1.0
+    return float(growth ** (periods_per_year / n_periods) - 1)
+
+
