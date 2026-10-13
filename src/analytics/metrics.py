@@ -30,3 +30,10 @@ def returns_from_equity(equity: pd.Series) -> pd.Series:
     return equity.pct_change().dropna()
 
 
+def total_return(equity: pd.Series) -> float:
+    """Total return over the full equity curve, e.g. 0.234 = +23.4%."""
+    if len(equity) < 2:
+        return 0.0
+    return float(equity.iloc[-1] / equity.iloc[0] - 1)
+
+
