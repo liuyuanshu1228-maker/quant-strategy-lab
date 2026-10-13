@@ -61,3 +61,13 @@ def annualized_return(
     return float(growth ** (periods_per_year / n_periods) - 1)
 
 
+def annualized_volatility(
+    equity: pd.Series, periods_per_year: int = TRADING_DAYS_PER_YEAR
+) -> float:
+    """Annualized standard deviation of period returns."""
+    returns = returns_from_equity(equity)
+    if len(returns) < 2:
+        return 0.0
+    return float(returns.std(ddof=1) * np.sqrt(periods_per_year))
+
+
