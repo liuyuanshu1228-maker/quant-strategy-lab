@@ -93,3 +93,16 @@ def sharpe_ratio(
     return float(excess.mean() / std * np.sqrt(periods_per_year))
 
 
+def max_drawdown(equity: pd.Series) -> float:
+    """Maximum peak-to-trough decline, as a negative fraction.
+
+    E.g. -0.231 means the equity curve fell 23.1% from a prior peak at
+    its worst point. 0.0 for a flat or ever-rising curve.
+    """
+    if len(equity) < 1:
+        return 0.0
+    running_max = equity.cummax()
+    drawdown = equity / running_max - 1
+    return float(drawdown.min())
+
+
