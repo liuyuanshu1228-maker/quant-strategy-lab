@@ -71,3 +71,25 @@ def annualized_volatility(
     return float(returns.std(ddof=1) * np.sqrt(periods_per_year))
 
 
+def sharpe_ratio(
+    equity: pd.Series,
+    risk_free_rate: float = 0.0,
+    periods_per_year: int = TRADING_DAYS_PER_YEAR,
+) -> float:
+    """Annualized Sharpe ratio of period returns vs. a risk-free rate.
+
+    `risk_free_rate` is annual; it is converted to a per-period rate
+    before subtracting. Returns 0.0 if there is no return variance to
+    divide by (e.g. a flat equity curve), rather than +/-inf or NaN.
+    """
+    returns = returns_from_equity(equity)
+    if len(returns) < 2:
+        return 0.0
+    period_rf = risk_free_rate / periods_per_year
+    excess = returns - period_rf
+    std = excess.std(ddof=1)
+    if std == 0 or np.isnan(std):
+        return 0.0
+    return float(excess.mean() / std * np.sqrt(periods_per_year))
+
+
