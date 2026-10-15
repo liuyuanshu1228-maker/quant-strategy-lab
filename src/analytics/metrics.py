@@ -106,3 +106,15 @@ def max_drawdown(equity: pd.Series) -> float:
     return float(drawdown.min())
 
 
+def win_rate(trades: pd.DataFrame, pnl_col: str = "PnL") -> float:
+    """Fraction of closed trades with positive PnL. 0.0 if no trades."""
+    if trades is None or len(trades) == 0:
+        return 0.0
+    return float((trades[pnl_col] > 0).mean())
+
+
+def num_trades(trades: pd.DataFrame) -> int:
+    """Count of closed trades. 0 if there are none."""
+    return 0 if trades is None else int(len(trades))
+
+
