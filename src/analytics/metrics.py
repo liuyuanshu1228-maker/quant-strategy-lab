@@ -118,3 +118,14 @@ def num_trades(trades: pd.DataFrame) -> int:
     return 0 if trades is None else int(len(trades))
 
 
+def summarize(equity: pd.Series, trades: pd.DataFrame) -> dict:
+    """Bundle every headline metric into one dict for the dashboard."""
+    return {
+        "total_return": total_return(equity),
+        "annualized_return": annualized_return(equity),
+        "annualized_volatility": annualized_volatility(equity),
+        "sharpe_ratio": sharpe_ratio(equity),
+        "max_drawdown": max_drawdown(equity),
+        "win_rate": win_rate(trades),
+        "num_trades": num_trades(trades),
+    }
