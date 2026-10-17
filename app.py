@@ -23,3 +23,10 @@ from src.strategies.momentum import MomentumStrategy
 st.set_page_config(page_title="Quant Strategy Lab", layout="wide")
 
 
+@st.cache_data(show_spinner="Downloading market data...")
+def _cached_load_market_data(
+    ticker: str, start: dt.date, end: dt.date
+) -> pd.DataFrame:
+    return load_market_data(ticker, start, end)
+
+
