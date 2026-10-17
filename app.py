@@ -30,3 +30,15 @@ def _cached_load_market_data(
     return load_market_data(ticker, start, end)
 
 
+def _build_strategy(name: str, params: dict):
+    if name == "Momentum":
+        return MomentumStrategy(lookback=params["lookback"])
+    if name == "Mean Reversion":
+        return MeanReversionStrategy(
+            lookback=params["lookback"],
+            entry_z=params["entry_z"],
+            exit_z=params["exit_z"],
+        )
+    raise ValueError(f"Unknown strategy: {name}")
+
+
