@@ -42,3 +42,11 @@ def _build_strategy(name: str, params: dict):
     raise ValueError(f"Unknown strategy: {name}")
 
 
+def _render_sidebar() -> dict:
+    st.sidebar.header("Configuration")
+
+    ticker = st.sidebar.selectbox("Ticker", SUPPORTED_TICKERS, index=0)
+    strategy_name = st.sidebar.selectbox(
+        "Strategy", ["Momentum", "Mean Reversion"]
+    )
+
