@@ -1,0 +1,25 @@
+"""Quant Strategy Lab — Streamlit dashboard.
+
+Wires together the data loader, strategies, backtest engine, and
+metrics into an interactive research tool. Business logic (data
+cleaning, signal generation, backtest execution, metric math) lives in
+``src/``; this file is UI wiring only.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+
+import pandas as pd
+import plotly.graph_objects as go
+import streamlit as st
+
+from src.analytics.metrics import summarize
+from src.backtest.engine import BacktestConfig, buy_and_hold_equity, run_backtest
+from src.data.loader import SUPPORTED_TICKERS, DataLoadError, load_market_data
+from src.strategies.mean_reversion import MeanReversionStrategy
+from src.strategies.momentum import MomentumStrategy
+
+st.set_page_config(page_title="Quant Strategy Lab", layout="wide")
+
+
