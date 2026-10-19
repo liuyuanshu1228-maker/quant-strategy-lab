@@ -75,3 +75,14 @@ def _render_sidebar() -> dict:
         params["lookback"] = st.sidebar.slider(
             "Lookback (days)", min_value=5, max_value=120, value=20
         )
+    else:
+        params["lookback"] = st.sidebar.slider(
+            "Lookback (days)", min_value=5, max_value=120, value=20
+        )
+        params["entry_z"] = st.sidebar.slider(
+            "Entry Z-score", min_value=-3.0, max_value=0.0, value=-1.0, step=0.1
+        )
+        params["exit_z"] = st.sidebar.slider(
+            "Exit Z-score", min_value=0.0, max_value=3.0, value=0.0, step=0.1
+        )
+
