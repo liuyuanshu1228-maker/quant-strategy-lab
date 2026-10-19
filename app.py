@@ -57,3 +57,15 @@ def _render_sidebar() -> dict:
     )
     end = st.sidebar.date_input("End date", value=today, max_value=today)
 
+    initial_capital = st.sidebar.number_input(
+        "Initial capital ($)", min_value=1_000.0, value=100_000.0, step=1_000.0
+    )
+    commission_pct = st.sidebar.number_input(
+        "Transaction cost (%)",
+        min_value=0.0,
+        max_value=5.0,
+        value=0.10,
+        step=0.01,
+        help="Applied as a fraction of trade value on every fill.",
+    )
+
