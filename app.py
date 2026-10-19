@@ -50,3 +50,10 @@ def _render_sidebar() -> dict:
         "Strategy", ["Momentum", "Mean Reversion"]
     )
 
+    today = dt.date.today()
+    default_start = today - dt.timedelta(days=365 * 3)
+    start = st.sidebar.date_input(
+        "Start date", value=default_start, max_value=today
+    )
+    end = st.sidebar.date_input("End date", value=today, max_value=today)
+
