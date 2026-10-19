@@ -69,3 +69,9 @@ def _render_sidebar() -> dict:
         help="Applied as a fraction of trade value on every fill.",
     )
 
+    st.sidebar.subheader("Strategy parameters")
+    params: dict = {}
+    if strategy_name == "Momentum":
+        params["lookback"] = st.sidebar.slider(
+            "Lookback (days)", min_value=5, max_value=120, value=20
+        )
