@@ -110,3 +110,36 @@ def _render_metric_cards(metrics: dict) -> None:
     cols[3].metric("Win Rate", f"{metrics['win_rate'] * 100:.1f}%")
 
 
+def _render_equity_chart(
+    strategy_equity: pd.Series,
+    benchmark_equity: pd.Series,
+    strategy_label: str,
+) -> None:
+    fig = go.Figure()
+    fig.add_trace(
+        go.Scatter(
+            x=strategy_equity.index,
+            y=strategy_equity.values,
+            name=strategy_label,
+            line=dict(width=2),
+        )
+    )
+    fig.add_trace(
+        go.Scatter(
+            x=benchmark_equity.index,
+            y=benchmark_equity.values,
+            name="Buy & Hold",
+            line=dict(width=2, dash="dot"),
+        )
+    )
+    fig.update_layout(
+        title="Strategy vs Buy & Hold — Equity Curve",
+        xaxis_title="Date",
+        yaxis_title="Portfolio Value ($)",
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+        margin=dict(l=10, r=10, t=60, b=10),
+        height=450,
+    )
+    st.plotly_chart(fig, width="stretch")
+
+
