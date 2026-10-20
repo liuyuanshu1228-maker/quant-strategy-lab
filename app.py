@@ -102,3 +102,11 @@ def _render_sidebar() -> dict:
     }
 
 
+def _render_metric_cards(metrics: dict) -> None:
+    cols = st.columns(4)
+    cols[0].metric("Total Return", f"{metrics['total_return'] * 100:.2f}%")
+    cols[1].metric("Sharpe Ratio", f"{metrics['sharpe_ratio']:.2f}")
+    cols[2].metric("Max Drawdown", f"{metrics['max_drawdown'] * 100:.2f}%")
+    cols[3].metric("Win Rate", f"{metrics['win_rate'] * 100:.1f}%")
+
+
