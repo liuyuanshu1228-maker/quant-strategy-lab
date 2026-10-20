@@ -143,3 +143,16 @@ def _render_equity_chart(
     st.plotly_chart(fig, width="stretch")
 
 
+def _render_additional_stats(metrics: dict, benchmark_return: float) -> None:
+    cols = st.columns(4)
+    cols[0].metric(
+        "Annualized Return", f"{metrics['annualized_return'] * 100:.2f}%"
+    )
+    cols[1].metric(
+        "Annualized Volatility",
+        f"{metrics['annualized_volatility'] * 100:.2f}%",
+    )
+    cols[2].metric("Number of Trades", f"{metrics['num_trades']}")
+    cols[3].metric("Buy & Hold Return", f"{benchmark_return * 100:.2f}%")
+
+
