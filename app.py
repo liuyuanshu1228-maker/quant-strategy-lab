@@ -86,3 +86,19 @@ def _render_sidebar() -> dict:
             "Exit Z-score", min_value=0.0, max_value=3.0, value=0.0, step=0.1
         )
 
+    run_clicked = st.sidebar.button(
+        "Run Backtest", type="primary", width="stretch"
+    )
+
+    return {
+        "ticker": ticker,
+        "strategy_name": strategy_name,
+        "params": params,
+        "start": start,
+        "end": end,
+        "initial_capital": initial_capital,
+        "commission": commission_pct / 100.0,
+        "run_clicked": run_clicked,
+    }
+
+
