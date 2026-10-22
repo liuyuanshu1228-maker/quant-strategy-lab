@@ -174,3 +174,41 @@ def _render_trade_history(trades: pd.DataFrame) -> None:
     st.dataframe(trades[display_cols], width="stretch", hide_index=True)
 
 
+def _render_strategy_explanation(strategy_name: str, params: dict) -> None:
+    with st.expander("Strategy explanation & assumptions", expanded=False):
+        if strategy_name == "Momentum":
+            st.markdown(
+                f"**Momentum** — go long when the trailing "
+                f"**{params['lookback']}-day** return is positive, flat "
+                f"otherwise.\n\n"
+                f"- Rule: `signal = LONG if pct_change(Close, "
+                f"{params['lookback']}) > 0 else FLAT`\n"
+                f"- Long-only, no shorting."
+            )
+        else:
+            st.markdown(
+                f"**Mean Reversion** — go long when price is "
+                f"`{params['entry_z']}` standard deviations below its "
+                f"**{params['lookback']}-day** rolling mean (Z-score), and "
+                f"exit once the Z-score recovers to `{params['exit_z']}`.\n\n"
+                f"- `z = (price - rolling_mean) / rolling_std`\n"
+                f"- Long-only, no shorting."
+            )
+        st.markdown(
+            "\n**Execution & bias notes**\n"
+            "- A signal computed from bar *t*'s close is only ever filled "
+            "at bar *t+1*'s open — the backtest never assumes a trade "
+            "could happen before the market had a chance to react.\n"
+            "- Transaction costs are applied on every fill using the "
+            "commission rate set in the sidebar.\n"
+            "- Strategy parameters here are **not** optimized against "
+            "this data — they are fixed, reasonable defaults you can "
+            "adjust yourself.\n"
+            "- Benchmark is a simple Buy & Hold of the same ticker over "
+            "the same period.\n\n"
+            "**Disclaimer:** this is an educational/research project, "
+            "not financial advice. Backtested performance does not "
+            "indicate future results."
+        )
+
+
