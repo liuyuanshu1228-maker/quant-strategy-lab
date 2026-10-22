@@ -156,3 +156,21 @@ def _render_additional_stats(metrics: dict, benchmark_return: float) -> None:
     cols[3].metric("Buy & Hold Return", f"{benchmark_return * 100:.2f}%")
 
 
+def _render_trade_history(trades: pd.DataFrame) -> None:
+    st.subheader("Trade History")
+    if trades is None or trades.empty:
+        st.info("No trades were opened and closed during this period.")
+        return
+    display_cols = [
+        "EntryTime",
+        "ExitTime",
+        "EntryPrice",
+        "ExitPrice",
+        "Size",
+        "PnL",
+        "ReturnPct",
+    ]
+    display_cols = [c for c in display_cols if c in trades.columns]
+    st.dataframe(trades[display_cols], width="stretch", hide_index=True)
+
+
