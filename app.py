@@ -212,3 +212,32 @@ def _render_strategy_explanation(strategy_name: str, params: dict) -> None:
         )
 
 
+def main() -> None:
+    st.title("Quant Strategy Lab")
+    st.caption(
+        "Research, backtest, and evaluate systematic trading strategies."
+    )
+
+    cfg = _render_sidebar()
+
+    if not cfg["run_clicked"]:
+        st.info("Configure a backtest in the sidebar and click **Run Backtest**.")
+        return
+
+    try:
+        data = _cached_load_market_data(cfg["ticker"], cfg["start"], cfg["end"])
+    except DataLoadError as exc:
+        st.error(str(exc))
+        return
+
+    strategy = _build_strategy(cfg["strategy_name"], cfg["params"])
+    backtest_cfg = BacktestConfig(
+        initial_capital=cfg["initial_capital"], commission=cfg["commission"]
+    )
+
+    try:
+        result = run_backtest(data, strategy, backtest_cfg)
+    except ValueError as exc:
+        st.error(f"Backtest failed: {exc}")
+        return
+
