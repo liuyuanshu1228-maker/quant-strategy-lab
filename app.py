@@ -241,3 +241,18 @@ def main() -> None:
         st.error(f"Backtest failed: {exc}")
         return
 
+    benchmark_equity = buy_and_hold_equity(data, cfg["initial_capital"])
+    metrics = summarize(result.equity_curve, result.trades)
+    benchmark_return = benchmark_equity.iloc[-1] / benchmark_equity.iloc[0] - 1
+
+    _render_metric_cards(metrics)
+    st.divider()
+    _render_equity_chart(result.equity_curve, benchmark_equity, strategy.describe())
+    _render_additional_stats(metrics, benchmark_return)
+    st.divider()
+    _render_trade_history(result.trades)
+    _render_strategy_explanation(cfg["strategy_name"], cfg["params"])
+
+
+if __name__ == "__main__":
+    main()
