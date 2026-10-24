@@ -22,3 +22,8 @@ def _prices(values):
     return pd.DataFrame({"Close": values}, index=idx)
 
 
+class TestMomentumStrategy:
+    def test_invalid_lookback_raises(self):
+        with pytest.raises(ValueError):
+            MomentumStrategy(lookback=1)
+
