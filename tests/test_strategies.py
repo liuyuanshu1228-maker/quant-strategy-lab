@@ -27,3 +27,17 @@ class TestMomentumStrategy:
         with pytest.raises(ValueError):
             MomentumStrategy(lookback=1)
 
+    def test_signal_matches_hand_calculation(self):
+        # pct_change(2) by hand:
+        #  idx0,1: NaN -> FLAT
+        #  idx2: (110-100)/100  = +0.100  -> LONG
+        #  idx3: (115-105)/105  = +0.095  -> LONG
+        #  idx4: (120-110)/110  = +0.091  -> LONG
+        #  idx5: (90-115)/115   = -0.217  -> FLAT
+        #  idx6: (85-120)/120   = -0.292  -> FLAT
+        #  idx7: (80-90)/90     = -0.111  -> FLAT
+        data = _prices([100, 105, 110, 115, 120, 90, 85, 80])
+        strat = MomentumStrategy(lookback=2)
+        signal = strat.generate_signal(data)
+        assert signal.tolist() == [FLAT, FLAT, LONG, LONG, LONG, FLAT, FLAT, FLAT]
+
