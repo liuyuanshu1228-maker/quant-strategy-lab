@@ -41,3 +41,16 @@ class TestMomentumStrategy:
         signal = strat.generate_signal(data)
         assert signal.tolist() == [FLAT, FLAT, LONG, LONG, LONG, FLAT, FLAT, FLAT]
 
+    def test_signal_index_matches_input(self):
+        data = _prices([100, 101, 102, 103, 104, 105])
+        strat = MomentumStrategy(lookback=2)
+        signal = strat.generate_signal(data)
+        assert signal.index.equals(data.index)
+
+    def test_warmup_period_is_flat(self):
+        data = _prices([100, 102, 104, 106, 108, 110])
+        strat = MomentumStrategy(lookback=4)
+        signal = strat.generate_signal(data)
+        # First 4 bars have no lookback history yet.
+        assert signal.iloc[:4].tolist() == [FLAT] * 4
+
