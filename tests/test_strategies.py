@@ -70,3 +70,12 @@ class TestMomentumStrategy:
         assert signal.tolist() == [FLAT] * 30
 
 
+class TestMeanReversionStrategy:
+    def test_invalid_lookback_raises(self):
+        with pytest.raises(ValueError):
+            MeanReversionStrategy(lookback=1)
+
+    def test_entry_z_must_be_below_exit_z(self):
+        with pytest.raises(ValueError):
+            MeanReversionStrategy(entry_z=0.5, exit_z=-0.5)
+
