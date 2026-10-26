@@ -54,3 +54,19 @@ class TestMomentumStrategy:
         # First 4 bars have no lookback history yet.
         assert signal.iloc[:4].tolist() == [FLAT] * 4
 
+    def test_insufficient_data_does_not_crash(self):
+        # Fewer rows than the lookback window: should be all-flat, not
+        # an error.
+        data = _prices([100, 101])
+        strat = MomentumStrategy(lookback=20)
+        signal = strat.generate_signal(data)
+        assert signal.tolist() == [FLAT, FLAT]
+
+    def test_constant_prices_are_flat(self):
+        # Zero momentum either way -> never triggers "momentum > 0".
+        data = _prices([100.0] * 30)
+        strat = MomentumStrategy(lookback=5)
+        signal = strat.generate_signal(data)
+        assert signal.tolist() == [FLAT] * 30
+
+
