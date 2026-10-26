@@ -79,3 +79,24 @@ class TestMeanReversionStrategy:
         with pytest.raises(ValueError):
             MeanReversionStrategy(entry_z=0.5, exit_z=-0.5)
 
+    def test_signal_matches_hand_calculation(self):
+        # lookback=3, entry_z=-1.0, exit_z=0.0. Rolling mean/std/z
+        # worked out by hand (see PR description / docstring above):
+        #  idx0,1,2,3: NaN or std==0 before any valid z seen -> FLAT
+        #  idx4: window(100,100,90) -> z ~ -1.1547 <= -1.0 -> LONG
+        #  idx5: window(100,90,100) -> z ~ +0.5774 >= 0.0  -> FLAT
+        #  idx6: window(90,100,100) -> z ~ +0.5774          -> FLAT
+        #  idx7: window(100,100,100) -> std==0 -> NaN, hold -> FLAT
+        data = _prices([100, 100, 100, 100, 90, 100, 100, 100])
+        strat = MeanReversionStrategy(lookback=3, entry_z=-1.0, exit_z=0.0)
+        signal = strat.generate_signal(data)
+        assert signal.tolist() == [
+            FLAT, FLAT, FLAT, FLAT, LONG, FLAT, FLAT, FLAT,
+        ]
+
+    def test_signal_index_matches_input(self):
+        data = _prices([100, 99, 98, 97, 96, 95, 100, 105])
+        strat = MeanReversionStrategy(lookback=3)
+        signal = strat.generate_signal(data)
+        assert signal.index.equals(data.index)
+
