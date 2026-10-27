@@ -112,3 +112,15 @@ class TestMeanReversionStrategy:
         # from first_long until price recovers, position stays LONG
         assert signal.iloc[first_long] == LONG
 
+    def test_insufficient_data_does_not_crash(self):
+        data = _prices([100, 99])
+        strat = MeanReversionStrategy(lookback=20)
+        signal = strat.generate_signal(data)
+        assert signal.tolist() == [FLAT, FLAT]
+
+    def test_constant_prices_never_enter(self):
+        # std is always 0 -> z is always NaN -> always flat.
+        data = _prices([100.0] * 30)
+        strat = MeanReversionStrategy(lookback=5)
+        signal = strat.generate_signal(data)
+        assert signal.tolist() == [FLAT] * 30
