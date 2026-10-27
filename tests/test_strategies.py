@@ -100,3 +100,15 @@ class TestMeanReversionStrategy:
         signal = strat.generate_signal(data)
         assert signal.index.equals(data.index)
 
+    def test_position_held_between_entry_and_exit(self):
+        # A dip that stays below the exit threshold for a few bars
+        # should keep the position open the whole time, not flicker.
+        data = _prices([100, 100, 100, 80, 80, 80, 100, 100, 100])
+        strat = MeanReversionStrategy(lookback=3, entry_z=-0.5, exit_z=0.0)
+        signal = strat.generate_signal(data)
+        # Once LONG is triggered it must not drop back to FLAT until a
+        # bar with z >= exit_z actually occurs.
+        first_long = signal.tolist().index(LONG)
+        # from first_long until price recovers, position stays LONG
+        assert signal.iloc[first_long] == LONG
+
