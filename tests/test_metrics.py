@@ -98,3 +98,55 @@ class TestSharpeRatio:
         assert sharpe_ratio(eq) < 0.0
 
 
+class TestMaxDrawdown:
+    def test_known_drawdown(self):
+        # Peak 100 -> trough 80 -> partial recovery to 90.
+        eq = _equity([100.0, 80.0, 90.0])
+        assert max_drawdown(eq) == pytest.approx(-0.20)
+
+    def test_new_highs_only_has_zero_drawdown(self):
+        eq = _equity([100.0, 110.0, 120.0, 130.0])
+        assert max_drawdown(eq) == 0.0
+
+    def test_repeated_drawdowns_takes_the_worst(self):
+        # -10% then recovery then -30% -- worst is -30%.
+        eq = _equity([100.0, 90.0, 95.0, 100.0, 70.0, 80.0])
+        assert max_drawdown(eq) == pytest.approx(-0.30)
+
+
+class TestWinRateAndTrades:
+    def test_mixed_trades(self):
+        trades = pd.DataFrame({"PnL": [100.0, -50.0, 200.0, -10.0]})
+        assert win_rate(trades) == pytest.approx(0.5)
+        assert num_trades(trades) == 4
+
+    def test_no_trades(self):
+        trades = pd.DataFrame(columns=["PnL"])
+        assert win_rate(trades) == 0.0
+        assert num_trades(trades) == 0
+
+    def test_none_trades(self):
+        assert win_rate(None) == 0.0
+        assert num_trades(None) == 0
+
+    def test_all_winners(self):
+        trades = pd.DataFrame({"PnL": [10.0, 20.0, 30.0]})
+        assert win_rate(trades) == pytest.approx(1.0)
+
+
+class TestSummarize:
+    def test_returns_all_expected_keys(self):
+        eq = _equity([100.0, 105.0, 102.0, 110.0])
+        trades = pd.DataFrame({"PnL": [50.0, -20.0]})
+        result = summarize(eq, trades)
+        expected_keys = {
+            "total_return",
+            "annualized_return",
+            "annualized_volatility",
+            "sharpe_ratio",
+            "max_drawdown",
+            "win_rate",
+            "num_trades",
+        }
+        assert set(result.keys()) == expected_keys
+        assert result["num_trades"] == 2
