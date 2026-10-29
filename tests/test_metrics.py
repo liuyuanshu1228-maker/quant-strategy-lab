@@ -66,3 +66,35 @@ class TestAnnualizedReturn:
         assert abs(result) < 10  # sanity: not an astronomical number
 
 
+class TestAnnualizedVolatility:
+    def test_constant_equity_has_zero_vol(self):
+        eq = _equity([100.0] * 30)
+        assert annualized_volatility(eq) == 0.0
+
+    def test_varying_equity_has_positive_vol(self):
+        values = [100, 102, 99, 105, 101, 108, 103, 110, 106, 112]
+        eq = _equity(values)
+        assert annualized_volatility(eq) > 0.0
+
+    def test_insufficient_data_is_zero(self):
+        eq = _equity([100.0])
+        assert annualized_volatility(eq) == 0.0
+
+
+class TestSharpeRatio:
+    def test_constant_equity_is_zero_not_nan_or_inf(self):
+        eq = _equity([100.0] * 30)
+        result = sharpe_ratio(eq)
+        assert result == 0.0
+        assert not np.isnan(result)
+        assert np.isfinite(result)
+
+    def test_steady_uptrend_is_positive(self):
+        eq = _equity(np.linspace(100.0, 200.0, 100))
+        assert sharpe_ratio(eq) > 0.0
+
+    def test_steady_downtrend_is_negative(self):
+        eq = _equity(np.linspace(200.0, 100.0, 100))
+        assert sharpe_ratio(eq) < 0.0
+
+
