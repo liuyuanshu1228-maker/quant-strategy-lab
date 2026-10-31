@@ -11,3 +11,18 @@ methodology, not to claim a profitable trading system.
 
 *Momentum strategy on SPY (live Yahoo Finance data, 3-year window), run locally.*
 
+## Features
+
+- Pick a ticker (SPY, QQQ, AAPL, MSFT), a strategy, a date range, starting
+  capital, transaction cost, and strategy parameters from a sidebar.
+- Two long-only strategies: **Momentum** and **Mean Reversion**.
+- A real backtest engine ([backtesting.py](https://kernc.github.io/backtesting.py/))
+  handling order fills, cash, and positions — not a hand-rolled simulation.
+- Headline metrics: Total Return, Annualized Return, Annualized Volatility,
+  Sharpe Ratio, Max Drawdown, Win Rate, Number of Trades.
+- Interactive equity curve vs. a Buy & Hold benchmark, plus a trade log.
+- A documented execution assumption that avoids look-ahead bias (see
+  "Avoiding Backtesting Bias" below).
+- Unit-tested metrics and signal logic, with a CI pipeline that runs on
+  every push.
+
