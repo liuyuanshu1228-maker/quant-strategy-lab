@@ -26,3 +26,24 @@ methodology, not to claim a profitable trading system.
 - Unit-tested metrics and signal logic, with a CI pipeline that runs on
   every push.
 
+## Architecture
+
+```mermaid
+flowchart TD
+    A[Market Data<br/>yfinance] --> B[Strategy<br/>Momentum / Mean Reversion]
+    B --> C[Backtest Engine<br/>backtesting.py]
+    C --> D[Analytics<br/>return, vol, Sharpe, drawdown]
+    D --> E[Streamlit Dashboard]
+    C --> E
+```
+
+```
+Market Data  →  Strategy  →  Backtest Engine  →  Analytics  →  Dashboard
+```
+
+Strategies only compute a target position (long/flat) from price history —
+they never touch orders, cash, or commissions. The backtest engine (a thin
+wrapper around backtesting.py) is the only place that executes trades. This
+split means adding a new strategy never requires touching execution code,
+and vice versa.
+
