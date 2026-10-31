@@ -47,3 +47,37 @@ wrapper around backtesting.py) is the only place that executes trades. This
 split means adding a new strategy never requires touching execution code,
 and vice versa.
 
+## Strategies
+
+### Momentum
+
+Go long when the trailing *N*-day return is positive, flat otherwise:
+
+```
+signal[t] = LONG   if  Close[t] / Close[t - N] - 1 > 0
+            FLAT   otherwise
+```
+
+`N` (lookback) is configurable in the sidebar. This is a simple trend
+filter — it does not try to predict returns, only to follow a trend that
+has already started.
+
+### Mean Reversion
+
+Go long when price is far enough below its rolling mean, and exit once it
+has reverted:
+
+```
+z[t] = (Close[t] - rolling_mean(Close, N)) / rolling_std(Close, N)
+
+enter long when z <= entry_z
+exit to flat  when z >= exit_z
+```
+
+Lookback `N`, `entry_z`, and `exit_z` are all configurable. Entry/exit uses
+hysteresis (two different thresholds) so a position isn't opened and closed
+on every tick once triggered — it's held until price has genuinely reverted.
+
+Both strategies are long-only (no shorting) and deliberately simple enough
+to be explained, line by line, in an interview.
+
