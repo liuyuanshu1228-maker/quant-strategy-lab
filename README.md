@@ -132,3 +132,13 @@ definitions, not a bug.
 only. It is not financial advice, and backtested performance does not
 indicate future results.
 
+## Installation
+
+```bash
+git clone <your-repo-url>
+cd quant-strategy-lab
+pip install -r requirements.txt
+```
+
+Requires Python 3.11+.
+
