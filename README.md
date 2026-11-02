@@ -142,3 +142,21 @@ pip install -r requirements.txt
 
 Requires Python 3.11+.
 
+## Running the Application
+
+```bash
+streamlit run app.py
+```
+
+Then open the URL Streamlit prints (usually `http://localhost:8501`), pick
+a ticker/strategy/date range in the sidebar, and click **Run Backtest**.
+
+## Running Tests
+
+```bash
+pytest -v
+```
+
+All 34 tests use deterministic, synthetic data and do not require network
+access — they will pass with no internet connection.
+
