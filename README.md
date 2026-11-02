@@ -105,3 +105,30 @@ are legitimate; they answer slightly different questions. This is
 documented rather than "fixed" because it is a real difference in
 definitions, not a bug.
 
+## Avoiding Backtesting Bias
+
+- **Look-ahead bias:** a strategy's signal for bar *t* is computed only
+  from `data.iloc[:t+1]` (rolling/expanding windows looking backward).
+  backtesting.py's default order semantics additionally fill an order
+  placed while processing bar *t* at bar **t+1's open** — so a signal is
+  never assumed tradable before the market had a chance to react to the
+  information it's based on.
+- **Transaction costs:** every fill pays the commission rate configured in
+  the sidebar (default 0.10%). Costs are not optional or hidden.
+- **No parameter fitting on this data:** strategy parameters are set by
+  the user, not searched/optimized against the backtest period. Trying
+  many parameter combinations and reporting only the best one (without a
+  held-out test period) would make the results look better than they'd
+  actually be — this app doesn't do that.
+- **Benchmark:** every backtest is compared against a simple Buy & Hold of
+  the same ticker over the same period, not a cherry-picked baseline.
+- **Limitations:** this is a single-asset, long-only, daily-bar backtest
+  with no slippage model, no market-impact model, and no survivorship-bias
+  handling in the underlying data (it uses whatever yfinance returns for
+  each ticker today). It is a research/educational tool, not a
+  production trading system.
+
+**Disclaimer:** This project is for educational and research purposes
+only. It is not financial advice, and backtested performance does not
+indicate future results.
+
