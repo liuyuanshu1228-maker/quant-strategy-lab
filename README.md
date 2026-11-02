@@ -81,3 +81,27 @@ on every tick once triggered — it's held until price has genuinely reverted.
 Both strategies are long-only (no shorting) and deliberately simple enough
 to be explained, line by line, in an interview.
 
+## Metrics
+
+All metrics are implemented from scratch in `src/analytics/metrics.py`
+(rather than only reading backtesting.py's own summary) so the formulas are
+transparent and unit-tested.
+
+| Metric | Formula |
+|---|---|
+| Total Return | `Equity[-1] / Equity[0] - 1` |
+| Annualized Return | `(1 + TotalReturn)^(252 / n_periods) - 1` |
+| Annualized Volatility | `std(period_returns) * sqrt(252)` |
+| Sharpe Ratio | `mean(excess_returns) / std(excess_returns) * sqrt(252)` |
+| Max Drawdown | `min(Equity[t] / running_max(Equity)[t] - 1)` |
+| Win Rate | `fraction of closed trades with PnL > 0` |
+
+**Note on Sharpe Ratio:** this project uses the standard textbook
+definition (arithmetic mean of period excess returns, divided by their
+standard deviation, annualized). backtesting.py's own built-in Sharpe
+number uses a different formula — annualized *CAGR* divided by annualized
+volatility — so the two numbers will generally **not** match exactly. Both
+are legitimate; they answer slightly different questions. This is
+documented rather than "fixed" because it is a real difference in
+definitions, not a bug.
+
