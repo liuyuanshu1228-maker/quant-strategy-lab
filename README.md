@@ -197,3 +197,25 @@ than either number in isolation, is the interesting result.
 at the time you run it — screenshot your own run for the Demo section
 above.)
 
+## Limitations
+
+- Long-only, single-asset, daily-bar backtests — no shorting, no
+  portfolio-level (multi-asset) backtesting, no intraday data.
+- No slippage or market-impact modeling beyond a flat commission rate.
+- Strategy parameters are fixed by the user, not fit or validated
+  out-of-sample.
+- Data quality depends entirely on what yfinance returns.
+
+## Future Work
+
+- Portfolio-level backtesting across multiple tickers.
+- Parameter sensitivity analysis (e.g. a lookback × threshold heatmap).
+- Walk-forward validation instead of a single fixed backtest window.
+- Factor research beyond price-based signals.
+- `vectorbt` integration for fast parameter sweeps.
+- ML-based strategies (e.g. via Qlib), added only after the above
+  statistical foundations are solid — not as a shortcut around them.
+
+---
+
+*Educational/research project. Not financial advice.*
