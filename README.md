@@ -184,3 +184,16 @@ quant-strategy-lab/
 └── LICENSE
 ```
 
+## Example Analysis
+
+Run the app with, e.g., `AAPL`, `Momentum`, lookback `20`, over the last 3
+years, and compare the resulting Sharpe Ratio and Max Drawdown against the
+Buy & Hold benchmark for the same period. Repeat with `Mean Reversion` on
+the same ticker/period to see how a trend-following and a
+reversion-based approach diverge on identical data — that comparison, more
+than either number in isolation, is the interesting result.
+
+(Actual figures aren't reproduced here since they depend on the live data
+at the time you run it — screenshot your own run for the Demo section
+above.)
+
