@@ -160,3 +160,27 @@ pytest -v
 All 34 tests use deterministic, synthetic data and do not require network
 access — they will pass with no internet connection.
 
+## Project Structure
+
+```
+quant-strategy-lab/
+├── app.py                      # Streamlit UI (wiring only)
+├── src/
+│   ├── data/
+│   │   └── loader.py            # yfinance download, validation, cleaning
+│   ├── strategies/
+│   │   ├── base.py               # SignalStrategy abstract interface
+│   │   ├── momentum.py
+│   │   └── mean_reversion.py
+│   ├── backtest/
+│   │   └── engine.py             # backtesting.py integration
+│   └── analytics/
+│       └── metrics.py            # return/vol/Sharpe/drawdown/win-rate
+├── tests/
+│   ├── test_metrics.py
+│   └── test_strategies.py
+├── .github/workflows/tests.yml   # CI: install + pytest on every push
+├── requirements.txt
+└── LICENSE
+```
+
