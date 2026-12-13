@@ -78,8 +78,8 @@ Lookback `N`, `entry_z`, and `exit_z` are all configurable. Entry/exit uses
 hysteresis (two different thresholds) so a position isn't opened and closed
 on every tick once triggered — it's held until price has genuinely reverted.
 
-Both strategies are long-only (no shorting) and deliberately simple enough
-to be explained, line by line, in an interview.
+Both strategies are long-only (no shorting) and deliberately simple, so
+every rule can be traced and checked line by line.
 
 ## Metrics
 
